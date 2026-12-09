@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Screenshots copy only what is on the screen. An element wholly off the screen keeps its box, so nothing on screen moves, but nothing inside it is copied and its pictures are not loaded. On long pages the picture took 5 to 40 seconds, most of it copying parts nobody sees.
+- Screenshots no longer wait for pictures off the screen. The screenshot library waited up to 30 seconds for every picture on the page to load, and a picture further down that loads only when scrolled to never does; on a store home page the screenshot sat at 0% for half a minute. Luh now waits, for 5 seconds at most, only for pictures on the screen that are still loading.
+- Screenshots copy only what is on the screen. An element wholly off the screen keeps its box, so nothing on screen moves, but nothing inside it is copied and its pictures are not loaded. On long pages most of the copying was for parts nobody sees.
 - The screenshot percentage moves while the page is copied (0 to 80%), then while pictures and fonts load (80 to 95%). It sat at 0% for most of the wait.
 - The window opens above the picked element's outline. The outline was put in the top layer after the window, so it drew over it.
 - The window opens tall enough to show everything without scrolling, as far as the screen allows. Beside a large pick it opened at 320px and scrolled.

@@ -204,15 +204,7 @@ describe("private areas in the sent screenshot", () => {
 
   it("copies only what is on the screen of a long page, and the percentage moves while it does", async () => {
     const page = await openPage("long.html");
-    await page.waitForFunction(() => [...document.images].every((image) => image.complete));
-    // The rows below the screen are left out; the column they are in, which reaches the screen, is copied.
-    // A string, so the test runner leaves the page's own import alone.
-    const away = await page.evaluate(`(async () => {
-      const { offScreen } = await import("/@fs${join(import.meta.dirname, "../src/capture.ts")}");
-      const { away } = offScreen(document.documentElement, { width: innerWidth, height: innerHeight });
-      return ["far", "rows", "column", "column-top", "public"].filter((id) => away.has(document.getElementById(id)));
-    })()`);
-    expect(away).toEqual(["far", "rows"]);
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete || image.loading === "lazy"));
     // Every percentage the Screenshot button shows while the picture is taken.
     await page.evaluate(() => {
       const shown: string[] = ((window as unknown as { shown: string[] }).shown = []);
@@ -221,7 +213,10 @@ describe("private areas in the sent screenshot", () => {
         if (/\d+%/.test(text)) shown.push(text.match(/\d+%/)![0]);
       }).observe(window.luh.surface.shadowRoot!, { subtree: true, childList: true, characterData: true });
     });
+    const started = Date.now();
     const sent = await send(page);
+    // A picture below the screen that never loads is not waited for (the library waited 30 seconds).
+    expect(Date.now() - started).toBeLessThan(15_000);
     const read = ocr(sent.screenshot!, "long");
     for (const words of ["PUBLICCONTROLWORDS", "TOPOFCOLUMNWORDS"]) expect(read.squashed, words).toContain(words);
     // The column keeps its height without the rows below the screen, so its top line stays where it is.
@@ -229,6 +224,14 @@ describe("private areas in the sent screenshot", () => {
     for (const id of ["public", "column-top"]) expect(dark[id], id).toBeGreaterThan(200);
     const shown = await page.evaluate(() => (window as unknown as { shown: string[] }).shown.map((each) => parseInt(each)));
     expect(shown.some((percent) => percent > 0 && percent < 80), shown.join(" ")).toBe(true);
+    // The rows below the screen are left out; the column they are in, which reaches the screen, is copied.
+    // A string, so the test runner leaves the page's own import alone.
+    const away = await page.evaluate(`(async () => {
+      const { offScreen } = await import("/@fs${join(import.meta.dirname, "../src/capture.ts")}");
+      const { away } = offScreen(document.documentElement, { width: innerWidth, height: innerHeight });
+      return ["far", "rows", "column", "column-top", "public"].filter((id) => away.has(document.getElementById(id)));
+    })()`);
+    expect(away).toEqual(["far", "rows"]);
     await page.close();
   }, 60_000);
 

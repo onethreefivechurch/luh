@@ -45,6 +45,12 @@ export async function captureScreen(
     const { createContext, destroyContext, domToBlob } = await import("modern-screenshot");
     // Font embedding must use the same metrics as the measured page.
     await document.fonts?.ready;
+    // The library waits for every picture on the page to load before copying,
+    // for as long as its fetch timeout. A picture further down that loads only
+    // when scrolled to never does, and held the screenshot for 30 seconds. The
+    // pictures on the screen are waited for here instead; the library's own
+    // wait is cut to a moment, and its fetches keep their full timeout.
+    await mediaOnScreen(viewport);
     // Each clone is paired with the live element it came from: the filter
     // records an element just before it is cloned, and cloning finishes
     // children before their parent, so a stack holds the pairs in step.
@@ -85,6 +91,7 @@ export async function captureScreen(
         kept.set(parent, index + 1);
         return true;
       },
+      timeout: 1,
       width: window.innerWidth,
       height: window.innerHeight,
       scale: Math.min(window.devicePixelRatio || 1, 2),
@@ -179,6 +186,7 @@ export async function captureScreen(
     // copying. With the pauses above, that load could land mid-copy, when the
     // sandbox has no page yet; made and loaded here first, it never does.
     context.sandbox = await sandbox();
+    context.timeout = FETCH_TIMEOUT;
     context.fontCssTexts = new Map(embeddedFonts);
     try {
       const shot = await domToBlob(context);
@@ -267,6 +275,28 @@ async function sandbox() {
   document.body.appendChild(frame);
   await loaded;
   return frame;
+}
+
+// How long a picture or font the copy needs may take to download: the library's own default.
+const FETCH_TIMEOUT = 30_000;
+// How long to wait for a picture on the screen that is still loading.
+const MEDIA_TIMEOUT = 5_000;
+
+/** Waits for the pictures on the screen that are still loading, for a few seconds at most. */
+async function mediaOnScreen(viewport: Size) {
+  const loading = Array.from(document.querySelectorAll("img")).filter(
+    (image) => !image.complete && visible(image.getBoundingClientRect(), viewport),
+  );
+  await Promise.all(
+    loading.map(
+      (image) =>
+        new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+          setTimeout(resolve, MEDIA_TIMEOUT);
+        }),
+    ),
+  );
 }
 
 // A transparent pixel: what an off-screen picture shows instead of its photo.

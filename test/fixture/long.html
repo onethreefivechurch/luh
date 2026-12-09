@@ -20,6 +20,8 @@
     </div>
   </div>
   <div id="rows"></div>
+  <!-- At the very bottom, loaded only when scrolled to, so it never is: the screenshot must not wait for it -->
+  <img id="lazy" alt="" width="260" height="40" loading="lazy" src="./poster.svg?lazy">
   <script>
     const busy = document.getElementById("busy");
     for (let i = 0; i < 4000; i++) busy.append(Object.assign(document.createElement("span"), { textContent: "x" }));
