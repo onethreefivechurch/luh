@@ -18,6 +18,14 @@ export interface Capture {
     wholePage: boolean;
 }
 export declare function captureScreen(ignore: string, privacy: Privacy, progress?: (percent: number) => void): Promise<Capture | null>;
+/**
+ * The elements wholly off the screen whose insides need not be copied, and
+ * about how many elements will be copied, for the percentage.
+ */
+export declare function offScreen(root: Element, viewport: Size): {
+    away: Set<Element>;
+    total: number;
+};
 /** Bounds clipped to the screen, in CSS pixels, or null when off screen. */
 export declare function visible(bounds: DOMRect | Box, size: Size): Box | null;
 /** Just the picked part, cut from the screenshot. */

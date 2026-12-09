@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Long page</title><link rel="stylesheet" href="./page.css">
+<style>
+  #busy span { font-size: 4px; color: #ccc; }
+  #shown-bg, .far-bg { width: 260px; height: 40px; background: url(./poster.svg?shown) center / cover; }
+  .far-bg { background-image: url(./poster.svg?far); }
+  #column { display: flex; flex-direction: column; justify-content: space-between; height: 3000px; }
+</style></head>
+<body>
+  <p class="row" id="public">PUBLIC CONTROL WORDS</p>
+  <div id="shown-bg"></div>
+  <!-- Thousands of small elements on the screen, so copying takes long enough to report progress -->
+  <p id="busy"></p>
+  <div id="column">
+    <p class="row" id="column-top">TOP OF COLUMN WORDS</p>
+    <div id="far">
+      <p class="row">FAR AWAY WORDS</p>
+      <div class="far-bg"></div>
+      <img alt="" width="260" height="40" src="./poster.svg?far-picture">
+    </div>
+  </div>
+  <div id="rows"></div>
+  <!-- At the very bottom, loaded only when scrolled to, so it never is: the screenshot must not wait for it -->
+  <img id="lazy" alt="" width="260" height="40" loading="lazy" src="./poster.svg?lazy">
+  <script>
+    const busy = document.getElementById("busy");
+    for (let i = 0; i < 4000; i++) busy.append(Object.assign(document.createElement("span"), { textContent: "x" }));
+    const rows = document.getElementById("rows");
+    for (let i = 0; i < 3000; i++) rows.append(Object.assign(document.createElement("p"), { textContent: `FAR ROW ${i}` }));
+  </script>
+  <script type="module" src="./fixture.ts"></script>
+</body></html>
