@@ -4,6 +4,12 @@ import { pageMode, redactImage, regions, scrub, treatment, type Privacy } from "
 // The page screenshot, drawn in the browser by modern-screenshot from the
 // page as it is, with the library's own windows and the site's `ignore`
 // elements left out. Taken only when the person asks for it.
+//
+// The picture shows the screen, so only what is on it is copied in full. An
+// element wholly off the screen keeps its own box (the library copies its
+// width and height as pixels, so nothing on screen moves) but none of what is
+// inside it, and its pictures are not loaded. On a long page most of the
+// copying, and of the photos inlined, was for parts nobody sees.
 
 /** The mark drawn on pictures: an annotation red, haloed so it shows on any page. */
 export const MARK_COLOR = "#e5484d";
@@ -35,6 +41,7 @@ export async function captureScreen(
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     // Measured from the page itself, at the moment of capture.
     const areas = regions(privacy, (element) => Boolean(element.closest(ignore)));
+    const { away, total } = offScreen(root, viewport);
     const { createContext, destroyContext, domToBlob } = await import("modern-screenshot");
     // Font embedding must use the same metrics as the measured page.
     await document.fonts?.ready;
@@ -56,6 +63,9 @@ export async function captureScreen(
         // blank, as a cross-origin one is. Its words are measured nowhere,
         // so drawing them could leak private ones.
         if (node.ownerDocument !== document) return false;
+        // Nothing inside an element that is wholly off the screen is copied.
+        const owner = node.parentNode instanceof ShadowRoot ? node.parentNode.host : node.parentNode;
+        if (owner && away.has(owner as Element)) return false;
         // The element whose children are being cloned: its own clone is not yet reported.
         const parent = originals[originals.length - 1]!;
         const index = kept.get(parent) ?? 0;
@@ -80,11 +90,29 @@ export async function captureScreen(
       scale: Math.min(window.devicePixelRatio || 1, 2),
       backgroundColor: getComputedStyle(document.body).backgroundColor,
       type: "image/png",
-      progress: (current, total) => progress(total === 0 ? 90 : Math.round((current / total) * 90)),
+      // Copying the page is most of the work: 0 to 80. Loading its pictures and fonts: 80 to 95.
+      progress: (current, count) => progress(80 + (count === 0 ? 10 : Math.round((current / count) * 10))),
       features: { restoreScrollPosition: true },
-      onCloneNode: () => progress(0),
+      onCloneNode: () => progress(80),
       onEmbedNode: () => progress(95),
       onCloneEachNode: (node) => {
+        pair(node);
+        return paced(node);
+      },
+    });
+    let copied = 0;
+    let shown = performance.now();
+    // Every 50 ms of copying, the percentage moves and the browser gets to paint it.
+    const paced = (node: Node): Promise<void> | void => {
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      copied++;
+      const now = performance.now();
+      if (now - shown < 50) return;
+      shown = now;
+      progress(Math.min(80, Math.round((copied / total) * 80)));
+      return new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    const pair = (node: Node) => {
         // Element checks go by node type: a frame's clone belongs to the
         // frame's own window, where this window's classes do not match.
         if (node.nodeType !== Node.ELEMENT_NODE) return;
@@ -115,7 +143,8 @@ export async function captureScreen(
         const kind = wholePage && original === root ? "blur" : treatment(original, privacy);
         const parent = original.parentElement;
         if (kind && (!parent || treatment(parent, privacy) !== kind)) scrub(node, kind);
-        if (node instanceof HTMLImageElement && original instanceof HTMLImageElement) {
+        if (away.has(original)) unload(node);
+        else if (node instanceof HTMLImageElement && original instanceof HTMLImageElement) {
           inlineLoadedImage(original, node);
         }
         const style = getComputedStyle(original);
@@ -145,8 +174,11 @@ export async function captureScreen(
           node.style.overflowX = "hidden";
         if (["auto", "scroll", "overlay"].includes(node.style.overflowY) && verticalGutter < 1)
           node.style.overflowY = "hidden";
-      },
-    });
+    };
+    // The library makes its style sandbox on first use and loads it while
+    // copying. With the pauses above, that load could land mid-copy, when the
+    // sandbox has no page yet; made and loaded here first, it never does.
+    context.sandbox = await sandbox();
     context.fontCssTexts = new Map(embeddedFonts);
     try {
       const shot = await domToBlob(context);
@@ -166,6 +198,89 @@ export async function captureScreen(
 }
 
 const OUT_OF_STEP = "Screenshot clones out of step with the page";
+
+// Boxes whose size comes from what is inside them: an inline box, an element
+// with no box of its own, and table parts, whose column widths are shared
+// with every row. Their insides are always copied.
+const SIZED_BY_INSIDES = new Set([
+  "inline",
+  "contents",
+  "table",
+  "inline-table",
+  "table-row",
+  "table-row-group",
+  "table-header-group",
+  "table-footer-group",
+  "table-column",
+  "table-column-group",
+  "table-cell",
+  "table-caption",
+  "ruby",
+  "ruby-text",
+]);
+
+/**
+ * The elements wholly off the screen whose insides need not be copied, and
+ * about how many elements will be copied, for the percentage.
+ */
+export function offScreen(root: Element, viewport: Size) {
+  const away = new Set<Element>();
+  let total = 0;
+  const walk = (element: Element) => {
+    total++;
+    for (const child of element.children) {
+      if (isAway(child, viewport)) {
+        away.add(child);
+        total++;
+      } else walk(child);
+    }
+  };
+  walk(root);
+  return { away, total: Math.max(total, 1) };
+}
+
+function isAway(element: Element, viewport: Size) {
+  // Shapes inside a drawing are measured with the drawing.
+  if (element instanceof SVGElement && element.ownerSVGElement) return false;
+  const box = element.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0 || visible(box, viewport)) return false;
+  const style = getComputedStyle(element);
+  if (SIZED_BY_INSIDES.has(style.display)) return false;
+  // Something inside that spills out of the box, perhaps onto the screen, is kept.
+  const spills =
+    element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1;
+  return !(spills && (style.overflowX === "visible" || style.overflowY === "visible"));
+}
+
+/** A hidden, empty page the library reads default styles from, made as it makes it. */
+async function sandbox() {
+  const frame = document.createElement("iframe");
+  frame.width = "0";
+  frame.height = "0";
+  frame.style.visibility = "hidden";
+  frame.style.position = "fixed";
+  const loaded = new Promise((resolve) => {
+    frame.addEventListener("load", resolve, { once: true });
+    setTimeout(resolve, 1000);
+  });
+  frame.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>';
+  document.body.appendChild(frame);
+  await loaded;
+  return frame;
+}
+
+// A transparent pixel: what an off-screen picture shows instead of its photo.
+const NOTHING = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/** An off-screen element's copy: its box only, with no picture to load. */
+function unload(clone: HTMLElement) {
+  clone.style.visibility = "hidden";
+  clone.style.backgroundImage = "none";
+  if (clone instanceof HTMLImageElement) {
+    clone.removeAttribute("srcset");
+    clone.src = NOTHING;
+  }
+}
 
 // What modern-screenshot 4.7 draws in an element's place: a drawn canvas, a
 // poster or a video frame as a picture, and a same-origin frame as its page's
