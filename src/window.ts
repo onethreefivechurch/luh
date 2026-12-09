@@ -411,8 +411,8 @@ export class NoteWindow {
     this.cleanups = [];
     this.listen();
     this.refresh();
-    this.place();
     this.fit();
+    this.place();
     const opening = this.opening;
     requestAnimationFrame(() => {
       if (opening === this.opening && !this.panel.hidden) this.field.focus({ preventScroll: true });
@@ -945,8 +945,12 @@ export class NoteWindow {
     let x = viewport.width - width - 16;
     let y = 16;
     let room = viewport.height - 32;
+    // The height the window needs to show everything without scrolling,
+    // as far as the screen allows.
+    this.panel.style.maxHeight = "none";
+    const needs = Math.min(Math.max(320, this.panel.offsetHeight), room);
     const opener = rect ? null : this.host.opener();
-    if (opener && opener.width && viewport.height - opener.bottom - 24 >= 320) {
+    if (opener && opener.width && viewport.height - opener.bottom - 24 >= needs) {
       x = Math.max(16, Math.min(opener.right - width, viewport.width - width - 16));
       y = opener.bottom + 8;
       room = viewport.height - y - 16;
@@ -966,8 +970,8 @@ export class NoteWindow {
         y = below >= above ? Math.max(16, rect.bottom + 16) : 16;
         room = Math.max(below, above);
       }
-      // Room enough to write in, even when that means covering part of the pick.
-      room = Math.max(320, Math.min(room, viewport.height - y - 16));
+      // Room for the whole window, even when that means covering part of the pick.
+      room = Math.max(needs, Math.min(room, viewport.height - y - 16));
       y = Math.max(16, Math.min(y, viewport.height - 16 - room));
     }
     this.position = { x, y };
