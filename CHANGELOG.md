@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The window opens above the picked element's outline. The outline was put in the top layer after the window, so it drew over it.
+- The window opens tall enough to show everything without scrolling, as far as the screen allows. Beside a large pick it opened at 320px and scrolled.
+
 ## 0.5.1
 
 - Frames are drawn blank in screenshots, with their own box kept, as cross-origin frames already were. A same-origin frame's words were drawn unscrubbed, private areas included.

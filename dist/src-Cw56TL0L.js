@@ -220,7 +220,7 @@ async function A(e, t, n = () => {}) {
 		let a = i === "blur", o = {
 			width: window.innerWidth,
 			height: window.innerHeight
-		}, s = b(t, (t) => !!t.closest(e)), { createContext: c, destroyContext: l, domToBlob: u } = await import("./dist-B3Z-tFLj.js");
+		}, s = b(t, (t) => !!t.closest(e)), { createContext: c, destroyContext: l, domToBlob: u } = await import("./dist-DhYexWcW.js");
 		await document.fonts?.ready;
 		let d = [r], f = /* @__PURE__ */ new WeakMap(), p = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Map(), g = 0, v = await c(r, {
 			filter: (e) => {
@@ -364,7 +364,7 @@ function R(e, t, n) {
 	});
 }
 //#endregion
-//#region node_modules/@medv/finder/finder.js
+//#region node_modules/.pnpm/@medv+finder@4.0.2/node_modules/@medv/finder/finder.js
 var re = /* @__PURE__ */ new Set([
 	"role",
 	"name",
@@ -1362,7 +1362,7 @@ html.${"luh"}-picking, html.${"luh"}-picking *:not([data-${"luh"}]) {
 }
 `;
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/toError.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/toError.js
 function Ue(e) {
 	return e instanceof Error || typeof e == "object" && !!e && "message" in e && typeof e.message == "string";
 }
@@ -1370,7 +1370,7 @@ function We(e) {
 	return Ue(e) ? e : Error(String(e));
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/getFileNameAndExtension.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/getFileNameAndExtension.js
 function Ge(e) {
 	let t = e.lastIndexOf(".");
 	return t === -1 || t === e.length - 1 ? {
@@ -1382,7 +1382,7 @@ function Ge(e) {
 	};
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/mimeTypes.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/mimeTypes.js
 var Ke = {
 	__proto__: null,
 	md: "text/markdown",
@@ -1439,14 +1439,14 @@ var Ke = {
 	dmg: "application/x-apple-diskimage"
 };
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/getFileType.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/getFileType.js
 function qe(e) {
 	if (e.type) return e.type;
 	let t = e.name ? Ge(e.name).extension?.toLowerCase() : null;
 	return t && t in Ke ? Ke[t] : "application/octet-stream";
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/generateFileID.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/generateFileID.js
 function Je(e) {
 	return e.charCodeAt(0).toString(32);
 }
@@ -1476,12 +1476,12 @@ function Qe(e, t) {
 	}, t);
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/getErrorMessage.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/getErrorMessage.js
 function $e(e) {
 	return Ue(e) ? e.message : String(e);
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/getTimeStamp.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/getTimeStamp.js
 function et(e) {
 	return e < 10 ? `0${e}` : e.toString();
 }
@@ -1490,12 +1490,12 @@ function tt() {
 	return `${et(e.getHours())}:${et(e.getMinutes())}:${et(e.getSeconds())}`;
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/isRestrictionError.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/isRestrictionError.js
 function nt(e) {
 	return e instanceof Error && "isRestriction" in e && e.isRestriction === !0;
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/utils/Translator.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/utils/Translator.js
 function rt(e, t, n) {
 	let r = [];
 	return e.forEach((e) => {
@@ -1579,7 +1579,7 @@ function ut(e, t) {
 	return i >= 3 ? a % 1 == 0 ? `${Math.round(a)} ${o}` : `${a.toFixed(2)} ${o}` : `${a >= 10 || a % 1 == 0 ? Math.round(a) : a.toFixed(1)} ${o}`;
 }
 //#endregion
-//#region node_modules/wildcard/index.js
+//#region node_modules/.pnpm/wildcard@1.1.2/node_modules/wildcard/index.js
 var dt = /* @__PURE__ */ o(((e, t) => {
 	function n(e, t) {
 		this.text = e ||= "", this.hasWild = ~e.indexOf("*"), this.separator = t, this.parts = e.split(t);
@@ -1938,12 +1938,12 @@ var dt = /* @__PURE__ */ o(((e, t) => {
 	}
 };
 //#endregion
-//#region node_modules/@uppy/core/lib/getFileName.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/getFileName.js
 function It(e, t) {
 	return t.name ? t.name : e.split("/")[0] === "image" ? `${e.split("/")[0]}.${e.split("/")[1]}` : "noname";
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/locale.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/locale.js
 var Lt = { strings: {
 	addBulkFilesFailed: {
 		0: "Failed to add %{smart_count} file due to an internal error",
@@ -2062,7 +2062,7 @@ var Lt = { strings: {
 	}
 };
 //#endregion
-//#region node_modules/@uppy/core/lib/supportsUploadProgress.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/supportsUploadProgress.js
 function zt(e) {
 	if (e == null && typeof navigator < "u" && (e = navigator.userAgent), !e) return !0;
 	let t = /Edge\/(\d+\.\d+)/.exec(e);
@@ -2071,7 +2071,7 @@ function zt(e) {
 	return r < 15 || r === 15 && i < 15063 || r > 18 || r === 18 && i >= 18218;
 }
 //#endregion
-//#region node_modules/@uppy/core/lib/Uppy.js
+//#region node_modules/.pnpm/@uppy+core@6.2.0/node_modules/@uppy/core/lib/Uppy.js
 var Bt = {
 	totalProgress: 0,
 	allowNewUpload: !0,
@@ -3868,7 +3868,7 @@ var tn = [
 	open(e) {
 		this.suspended = !1;
 		let { strings: t } = this.host;
-		this.opening++, this.openingDialogs = new Set(this.visibleDialogs()), this.via = e.via, this.title.textContent = e.via === "pick" && e.name ? e.name : t.title, this.selectedText = e.selectedText ?? "", this.quote.textContent = this.selectedText || e.pickedText || "", this.quote.hidden = !this.quote.textContent, this.quote.setAttribute("aria-label", this.selectedText ? t.selection : t.elementImageName), this.error = null, this.problem = null, this.confirming = !1, this.panel.hidden = !1, Fe(this.panel), this.cleanups.forEach((e) => e()), this.cleanups = [], this.listen(), this.refresh(), this.place(), this.fit();
+		this.opening++, this.openingDialogs = new Set(this.visibleDialogs()), this.via = e.via, this.title.textContent = e.via === "pick" && e.name ? e.name : t.title, this.selectedText = e.selectedText ?? "", this.quote.textContent = this.selectedText || e.pickedText || "", this.quote.hidden = !this.quote.textContent, this.quote.setAttribute("aria-label", this.selectedText ? t.selection : t.elementImageName), this.error = null, this.problem = null, this.confirming = !1, this.panel.hidden = !1, Fe(this.panel), this.cleanups.forEach((e) => e()), this.cleanups = [], this.listen(), this.refresh(), this.fit(), this.place();
 		let n = this.opening;
 		requestAnimationFrame(() => {
 			n === this.opening && !this.panel.hidden && this.field.focus({ preventScroll: !0 });
@@ -4145,17 +4145,19 @@ var tn = [
 		return Math.min(400, this.viewport().width - 32);
 	}
 	place() {
-		let e = this.width(), t = this.viewport(), n = this.host.anchor(), r = t.width - e - 16, i = 16, a = t.height - 32, o = n ? null : this.host.opener();
-		if (o && o.width && t.height - o.bottom - 24 >= 320 && (r = Math.max(16, Math.min(o.right - e, t.width - e - 16)), i = o.bottom + 8, a = t.height - i - 16), n) {
-			let o = Math.max(16, Math.min(n.top, t.height - 280));
-			if (t.width - n.right - 32 >= e) r = n.right + 16, i = o;
-			else if (n.left - 32 >= e) r = n.left - e - 16, i = o;
+		let e = this.width(), t = this.viewport(), n = this.host.anchor(), r = t.width - e - 16, i = 16, a = t.height - 32;
+		this.panel.style.maxHeight = "none";
+		let o = Math.min(Math.max(320, this.panel.offsetHeight), a), s = n ? null : this.host.opener();
+		if (s && s.width && t.height - s.bottom - 24 >= o && (r = Math.max(16, Math.min(s.right - e, t.width - e - 16)), i = s.bottom + 8, a = t.height - i - 16), n) {
+			let s = Math.max(16, Math.min(n.top, t.height - 280));
+			if (t.width - n.right - 32 >= e) r = n.right + 16, i = s;
+			else if (n.left - 32 >= e) r = n.left - e - 16, i = s;
 			else {
 				r = Math.max(16, Math.min(n.left, t.width - e - 16));
 				let o = t.height - Math.max(0, n.bottom) - 32, s = Math.min(t.height, n.top) - 32;
 				i = o >= s ? Math.max(16, n.bottom + 16) : 16, a = Math.max(o, s);
 			}
-			a = Math.max(320, Math.min(a, t.height - i - 16)), i = Math.max(16, Math.min(i, t.height - 16 - a));
+			a = Math.max(o, Math.min(a, t.height - i - 16)), i = Math.max(16, Math.min(i, t.height - 16 - a));
 		}
 		this.position = {
 			x: r,
@@ -4427,12 +4429,12 @@ var cn = class extends HTMLElement {
 			...s,
 			...i ? { element: this.describe(i) } : {},
 			...o ? { selectedText: o } : {}
-		}, this.picking && (this.picking = !1, this.active = this.pickWasActive), this.window.open({
+		}, this.picking && (this.picking = !1, this.active = this.pickWasActive), this.picker.pin(i), this.window.open({
 			via: this.via,
 			name: i ? this.context.element?.name : void 0,
 			selectedText: o || void 0,
 			pickedText: this.context.element?.text
-		}), this.picker.pin(i), this.watcher?.disconnect(), this.watcher = new MutationObserver(() => {
+		}), this.watcher?.disconnect(), this.watcher = new MutationObserver(() => {
 			this.windowHost.isConnected || this.window.close();
 		}), this.watcher.observe(document.body, {
 			childList: !0,
@@ -4584,4 +4586,4 @@ function pn(e, t = {}) {
 //#endregion
 export { cn as a, De as c, q as d, _e as f, l as h, pn as i, ge as l, m, fn as n, an as o, k as p, dn as r, on as s, un as t, K as u };
 
-//# sourceMappingURL=src-4sXwPsNd.js.map
+//# sourceMappingURL=src-Cw56TL0L.js.map

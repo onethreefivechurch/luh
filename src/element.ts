@@ -385,13 +385,14 @@ export class CommentModeElement extends HTMLElement {
       this.picking = false;
       this.active = this.pickWasActive;
     }
+    // The outline goes into the top layer first, so the window opens above it.
+    this.picker.pin(element);
     this.window.open({
       via: this.via,
       name: element ? this.context.element?.name : undefined,
       selectedText: selectedText || undefined,
       pickedText: this.context.element?.text,
     });
-    this.picker.pin(element);
     // A dialog that closes takes the window with it.
     this.watcher?.disconnect();
     this.watcher = new MutationObserver(() => {
