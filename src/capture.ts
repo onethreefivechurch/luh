@@ -92,6 +92,7 @@ export async function captureScreen(
         return true;
       },
       timeout: 1,
+      includeStyleProperties: standardProperties(),
       width: window.innerWidth,
       height: window.innerHeight,
       scale: Math.min(window.devicePixelRatio || 1, 2),
@@ -275,6 +276,17 @@ async function sandbox() {
   document.body.appendChild(frame);
   await loaded;
   return frame;
+}
+
+/**
+ * Every CSS property but custom properties (--name). Computed values already
+ * have var() resolved, so a copy never needs them, yet the library copied
+ * each one onto every element: a site built with a design system has
+ * hundreds on the root, inherited everywhere (over a thousand on Nuxt UI),
+ * which made most of the copying, and of drawing the copy, slow.
+ */
+function standardProperties() {
+  return Array.from(getComputedStyle(document.documentElement)).filter((name) => !name.startsWith("--"));
 }
 
 // How long a picture or font the copy needs may take to download: the library's own default.
